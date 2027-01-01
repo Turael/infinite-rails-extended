@@ -279,7 +279,9 @@ export class RailMap {
             if (!r) return;
             c.lineWidth = this.width;
             c.strokeStyle = tint(p.id) ?? this.rail;
-            if (l.branches && j !== active) c.setLineDash([4, 5]);
+            // Round caps extend into the gap by half the stroke width at each end.
+            if (l.branches && j !== active)
+              c.setLineDash([4, Math.max(5, c.lineWidth + 3)]);
             c.beginPath();
             c.moveTo(...this.screen(r.from ?? p));
             if (r.via)
