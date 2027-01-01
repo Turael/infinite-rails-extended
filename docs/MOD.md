@@ -1,4 +1,4 @@
-# Infinite Rails Extended TCP
+# Infinite Rails Extended
 
 Die Mod verwendet die offizielle Mod-API des Spiels. [mod.json](../infinity-rails-extended/mod.json) legt ID, Version und API-Version fest. Der Spielprozess lädt `ExtendedTcp.dll`.
 

@@ -20,7 +20,7 @@ Der Browser legt zwei Datenquellen übereinander. Der **Spielstand** liefert den
 
 ## Start unter Windows
 
-1. Für Live-Daten einmalig [Infinite Rails Extended TCP installieren](infinity-rails-extended/README.md#installation) und im Mods-Menü aktivieren.
+1. Für Live-Daten einmalig [Infinite Rails Extended installieren](infinity-rails-extended/README.md#installation) und im Mods-Menü aktivieren.
 2. Infinite Rails über Steam starten. Eine lokale Welt laden und nach Änderungen am Gleisnetz speichern.
 3. [start-webapp.cmd](start-webapp.cmd) prüft den Webapp-Build, baut ihn bei Bedarf neu und öffnet den [Gleisplan](http://127.0.0.1:65004/). Mit `start-webapp.cmd --no-browser` bleibt der Browser geschlossen.
 
