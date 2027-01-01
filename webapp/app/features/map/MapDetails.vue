@@ -150,7 +150,7 @@ const preview = computed(() => {
       >
       <template v-if="tab === 'Wagen'"
         ><div v-for="v in item.train.vehicles" :key="v.id" class="pair">
-          {{ v.model || "Fahrzeug" }} {{ v.id }}
+          {{ v.locomotiveName || (v.model || "Fahrzeug") + " " + v.id }}
           <b>{{ v.length.toFixed(1) }} m</b>
         </div></template
       >

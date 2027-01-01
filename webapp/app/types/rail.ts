@@ -39,7 +39,8 @@ export type Car = {
 };
 export type Cab = {
   id: string;
-  customName: string;
+  customName?: string | null;
+  model?: string;
   session: string | null;
   gear: number;
   power: number;
@@ -160,9 +161,12 @@ export function objects(plan: Plan, frame?: Frame): Item[] {
     for (const v of train.vehicles) {
       v.model ??= savedModel(plan.models?.[v.id]);
       const cab = cabs.get(String(v.id));
+      const model = cab?.model || v.model;
       v.locomotiveName =
-        cab || /^(locomotive|lokomotive)/i.test(v.model ?? "")
-          ? cab?.customName || "Lok " + v.id
+        cab || /^(locomotive|lokomotive)/i.test(model ?? "")
+          ? cab?.customName?.trim() ||
+            locomotiveModel(model) ||
+            "Lok " + v.id
           : undefined;
     }
     const first = train.vehicles[0];
@@ -177,7 +181,10 @@ export function objects(plan: Plan, frame?: Frame): Item[] {
       kind: "train",
       train,
       cab,
-      name: cab?.customName || "Zug " + id,
+      name:
+        train.vehicles.find((v) => String(v.id) === id)?.locomotiveName ||
+        train.vehicles.find((v) => v.locomotiveName)?.locomotiveName ||
+        "Zug " + id,
       job: frame?.sw.shuttles.find((j) => j.id === id),
     });
   }
@@ -205,10 +212,35 @@ export function locked(p: Switch, frame?: Frame) {
 }
 
 // TrainEntityType values in the Infinite Rails 0.8.2 save format.
+const locomotiveTypes: Record<number, string> = {
+  0: "Locomotive_702_Diesel",
+  8: "Locomotive_08_Diesel",
+  9: "Locomotive_ChME3_Diesel",
+  11: "Locomotive_V100_Diesel",
+  19: "Locomotive_Handcar_Man",
+  20: "Locomotive_V60_Diesel",
+  21: "Locomotive_754_Diesel",
+  23: "Locomotive_T435_Diesel",
+  37: "Locomotive_Class40_Diesel",
+  40: "Locomotive_BR80_Steam",
+  41: "Locomotive_BR95_Steam",
+};
+
+function locomotiveModel(model?: string) {
+  const code = model?.match(/^Locomotive_(.+)_(Diesel|Steam|Man)$/i)?.[1];
+  if (code === "08") return "Class 08";
+  // German TrainType labels include nicknames absent from the model IDs.
+  if (code === "Handcar") return "Hebeldraisine";
+  if (code === "702") return '702 "Schweinchen"';
+  if (code === "754") return '754 "Brejlovec"';
+  if (code === "T435") return 'T 435 "Hektor"';
+  if (code === "Class40") return 'Class 40 "Whistler"';
+  return code?.replace(/^(Class|BR)(\d+)/, "$1 $2");
+}
+
 function savedModel(kind?: number) {
   if (kind === undefined) return;
-  if ([0, 8, 9, 11, 19, 20, 21, 23, 37, 40, 41].includes(kind))
-    return "Lokomotive";
+  if (locomotiveTypes[kind]) return locomotiveTypes[kind];
   if ([1, 2, 22].includes(kind)) return "Personenwagen";
   if ([3, 10, 33, 34].includes(kind)) return "Flachwagen";
   if (
