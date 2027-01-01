@@ -1,0 +1,251 @@
+﻿Assembly MVID d5e9fdde-3a7a-47dc-86fa-2b5938e922d9
+[TrainManager]
+  Public System.Collections.Generic.List`1[UnityEngine.Sprite] SpriteAtlas
+  Public System.Collections.Generic.List`1[UnityEngine.Sprite] MapSprites
+  Public System.Collections.Generic.List`1[TrainSet] ActiveTrainSets
+  Public System.Collections.Generic.List`1[TrainSet] UnloadedTrainSets
+  Public System.Collections.Generic.List`1[TrainSet] RigidizedTrainSets
+  property static=True TrainManager Instance
+  property static=False VirtualCouplingSolver VirtualCoupling
+  property static=False System.Collections.Generic.IEnumerable`1[TrainEntityData] AllEntityDatas
+[TrainSet]
+  Public TrainSetState State
+  Public System.Collections.Generic.List`1[TrainEntity] TrainEntities
+  Public System.Collections.Generic.List`1[TrainEntityData] TrainEntitiesDatas
+  Public Single speed
+  Public System.String OwnerName
+  Public Double ActivatedFromUnloadedTime
+  Public Boolean InVirtualContact
+  Public Boolean SyncPendingAtRest
+  Public Double FuelSnapshotDue
+  Public Single FuelAtLastSnapshot
+  Public, Static Boolean RestingEnabled
+  property static=False Int32 StillSteps
+[TrainSetState]
+  Public, Static, Literal, HasDefault TrainSetState NONE
+  Public, Static, Literal, HasDefault TrainSetState ACTIVE
+  Public, Static, Literal, HasDefault TrainSetState UNLOADED
+  Public, Static, Literal, HasDefault TrainSetState RIGIDIZED
+[TrainEntity]
+  Public TrainEntityType TrainEntityType
+  Public Single mass
+  Public Single cgHeight
+  Public Single payloadCgHeight
+  Public Single lenght
+  Public Single maxSpeed
+  Public Int32 cost
+  Public Single minCurveRadius
+  Public Int32 year
+  Public FuelType fuelType
+  Public System.Collections.Generic.List`1[TransportType] TransportTypes
+  Public TrainEngine TrainEngine
+  Public TrainController TrainController
+  Public TrainSoundComponent TrainSoundComponent
+  Public Single speed
+  Public Single _halfAxelSize
+  Public Single _bumbersEndToAxel
+  Public Single _hookToBumperEnd
+  Public TrainHook FrontHook
+  Public TrainHook RearHook
+  Public FuelPort FuelPort
+  Public FuelPort[] OtherFuelPorts
+  Public VirtualAxel _firstAxel
+  Public VirtualAxel _secondAxel
+  Public UnityEngine.Transform PlayerSpawnPoint
+  Public UnityEngine.Transform FakePlayerChild
+  Public FPS ChildedPlayer
+  Public Boolean BeingDestroyed
+  Public TrainPlayerBoundary TrainPlayerBoundary
+  Public PointCollection SmokeParticleCollection
+  Public UnityEngine.Collider RigidCollider
+  Public Boolean AllowCustomName
+  Public TMPro.TextMeshPro[] CustomNameTexts
+  Public System.Collections.Generic.List`1[CustomProfileOption] AllowedProfileOptions
+  Public UnityEngine.Sprite DefaultProfileSwatch
+  Public TrainCustomizer TrainCustomizer
+  Public TrainEntityData Data
+  Public Single CouplerTensionForce
+  Public Boolean ReachedTrackEnd
+  Public Boolean RigidizeEvent
+  Public Boolean DerailEvent
+  Public UnityEngine.Vector3 PrevPosition
+  Public Boolean RigidbodyLoaded
+  Public Single WheelSlipRatio
+  Public Single BrakeSlipRatio
+  Public, NotSerialized Boolean ShadowPartsRead
+  Public, NotSerialized Single RailbrakeForce
+  Public, NotSerialized Single SnowForce
+  Public Boolean destroyIt
+  Public Single BufferStopPress
+  Public Single BufferStopPressDirection
+  Public Int64 RigidizedTime
+  property static=False Boolean IsEngine
+  property static=False Boolean ViewShown
+  property static=False Boolean IsDiesel
+  property static=False Boolean IsSteam
+  property static=False Boolean AllowCustomProfile
+  property static=False Single TotalMass
+  property static=False Single CenterOfGravityHeight
+  property static=False FluidPort FluidPort
+  property static=False Single FluidOutputFlowPercentage
+  property static=False TrainElectricSystem Electrics
+  property static=False Single RimSpeed
+  property static=False Single WheelSpinVelocity
+  property static=False Boolean ShowsRenderPose
+  property static=False Int32 ShownInFrame
+  property static=False UnityEngine.Vector3 SimulatedPosition
+  property static=False UnityEngine.Quaternion SimulatedRotation
+  property static=False UnityEngine.Vector3 ObstaclePosition
+  property static=False UnityEngine.Vector3 ObstacleForward
+  property static=False Boolean IsWreckObstacle
+  property static=False Boolean CanBePushedAsWreck
+[TrainEntityData]
+  Public TrainEntityType Type
+  Public Int64 TrainId
+  Public System.String Axel1Path
+  Public Single Axel1Traveled
+  Public Boolean Axel1Reversed
+  Public System.String Axel2Path
+  Public Single Axel2Traveled
+  Public Boolean Axel2Reversed
+  Public Boolean Rotated
+  Public Single DistanceTraveled
+  Public Single BrakesAirPreassure
+  Public System.String CustomName
+  Public CustomProfileOption CustomProfile
+  Public Boolean ControlFromHere
+  Public Int32 FrontPlough
+  Public Int32 RearPlough
+  Public Boolean Rigidized
+  Public DerailReason DerailReason
+  Public Coordinate RigidbodyChunkCoordinate
+  Public SerializableVector3 RigidbodyLocalPosition
+  Public SerializableVector3 RigidbodyRotation
+  Public SerializableVector3 RigidbodyVelocity
+  Public Coordinate MapChunkCoordinate
+  Public SerializableVector3 MapLocalPosition
+  Public Single MapRotationY
+  Public TrainEngine_Data EngineData
+  Public TrainController_Data ControllerData
+  Public TrainHookData FrontHookData
+  Public TrainHookData RearHookData
+  Public System.String ConnectedAirValve1_Id
+  Public System.String ConnectedAirValve2_Id
+  Public System.String ConnectedAirValve3_Id
+  Public System.String ConnectedAirValve4_Id
+  Public System.String ConnectedElectricCable1_Id
+  Public System.String ConnectedElectricCable2_Id
+  Public System.String ConnectedElectricCable3_Id
+  Public System.String ConnectedElectricCable4_Id
+  Public System.Collections.Generic.List`1[TransportItemData] PayloadData
+  Public, NotSerialized TrainSet TrainSet
+  Public Single Fuel
+  Public Single Battery
+  Public Single EngineTemperature
+  Public, Static, Literal, HasDefault Single NoEngineTemperature
+[SignalManager]
+  Public System.Collections.Generic.List`1[SignalObjectBase] LoadedSignals
+  Public System.Collections.Generic.Dictionary`2[System.String,SignalData] SignalsData
+  Public System.Collections.Generic.List`1[System.Int64] DetectorIDs
+  Public System.Collections.Generic.Dictionary`2[System.Int64,TrackSectionData] Sections
+  property static=True SignalManager Instance
+[IndustryManager]
+  property static=True IndustryManager Instance
+  property static=True IndustryManager Existing
+  property static=False System.Collections.Generic.IEnumerable`1[IndustryBuilding] All
+[IndustryBuilding]
+  Public WorldObjectData Building
+  Public CoreBuildingState BuildingState
+  Public Int32 BuildingCount
+  Public System.Collections.Generic.List`1[WorldObjectData] LinkedObjects
+  Public LoggingCampTrees Forest
+  Public Int32 MissingBuildingTicks
+  Public Single CrewCarry
+  Public TransportType MissingType
+  Public Single Progress
+  Public, Static, Literal, HasDefault Int32 PaperMillDockSlots
+  Public, Static, Literal, HasDefault Int32 PaperMillLogSlots
+  Public, Static, Literal, HasDefault Int32 PaperMillWaterSlot
+  Public, Static, Literal, HasDefault Int32 PaperMillChemicalsSlot
+  Public, Static, Literal, HasDefault Int32 CementPlantCoalSlot
+  Public, Static, Literal, HasDefault Single OutputReach
+  Public, Static, Literal, HasDefault Single InputReach
+  property static=False Coordinate ChunkCoordinate
+  property static=False Boolean IsForestWorkedOut
+[WorldData]
+  Public System.String WorldName
+  Public Int32 WorldID
+  Public Int32 Seed
+  Public Boolean IsCreative
+  Public WorldType WorldType
+  Public Boolean GenerateStructures
+  Public WorldGeneratorSettings WorldGeneratorSettings
+  Public System.String GameVersion
+  Public Int32 BiomGenVersion
+  Public System.DateTime DateCreated
+  Public System.DateTime LastPlayed
+  Public UInt16 PortNetwork
+  Public System.Collections.Generic.Dictionary`2[System.String,PlayerData] PlayerDatas
+  Public TimeWeatherData TimeWeatherData
+  Public System.String SnowTrackCells
+  Public Boolean AutoConnectAirpipe
+  Public Boolean PrefillAirpipe
+  Public Single FuelConsumptionMultiplier
+  Public Boolean RigidizeOnTrackEnd
+  Public Boolean RigidizeInCurves
+  Public Boolean DerailInTightCurves
+  Public Single DerailToleranceMultiplier
+  Public Boolean InfiniteUndergroundSources
+  Public System.Collections.Generic.List`1[CityData] Cities
+  Public Int32 NextCityId
+  Public System.Collections.Generic.Dictionary`2[System.String,System.String] YardDeliverers
+  Public System.Collections.Generic.Dictionary`2[System.String,CityContainers+Order] GantryOrders
+  Public PassengerData Passengers
+  Public System.Collections.Generic.Dictionary`2[System.String,System.Collections.Generic.List`1[LoanData]] Loans
+  Public TrainEntityType StarterLoco
+  Public Boolean StarterLocoInDepot
+  Public Boolean StarterLocoGiven
+  Public System.Collections.Generic.Dictionary`2[System.String,SignalData] SignalsData
+  Public System.Collections.Generic.List`1[System.Int64] DetectorIDs
+  Public System.Collections.Generic.Dictionary`2[System.Int64,TrackSectionData] Sections
+  Public System.Collections.Generic.Dictionary`2[System.String,System.Byte[]] WaterEdits
+  Public System.Collections.Generic.Dictionary`2[System.String,System.Byte[]] PlantedPlants
+  Public Boolean Loaded
+[TimeWeatherData]
+  Public Single HourTimeLine
+  Public Int32 UTC
+  Public Single Longitude
+  Public Single Latitude
+  Public System.DateTime Date
+  Public DayDuration DayDuration
+  Public Single DaylightHours
+  Public Boolean Weather
+  Public Int32 WeatherIndex
+  Public Boolean FixedWeather
+  Public Int32 ClearShare
+  Public Int32 OvercastShare
+  Public Int32 FogShare
+  Public Int32 RainShare
+  Public Int32 StormShare
+  Public Int32 SnowShare
+  Public Single SnowDepth
+  Public Single SnowCanopy
+  Public Single SnowRate
+  Public Single SnowFallHours
+  Public Single SnowHoldHours
+  Public Single SnowMeltHours
+  Public Single SnowMeltRate
+  Public Single SnowSize
+  Public Single SnowNextSize
+  Public Boolean immedaiteChange
+  Public, Static, Literal, HasDefault Int32 WeatherEventCount
+  Public, Static, Literal, HasDefault Int32 DefaultClearShare
+  Public, Static, Literal, HasDefault Int32 DefaultOvercastShare
+  Public, Static, Literal, HasDefault Int32 DefaultFogShare
+  Public, Static, Literal, HasDefault Int32 DefaultRainShare
+  Public, Static, Literal, HasDefault Int32 DefaultStormShare
+  Public, Static, Literal, HasDefault Int32 DefaultSnowShare
+  Public, Static, Literal, HasDefault Single DefaultDaylightHours
+  Public, Static, Literal, HasDefault Single MinDaylightHours
+  Public, Static, Literal, HasDefault Single MaxDaylightHours
+  Public, Static, Literal, HasDefault Single NeutralDaylightHours

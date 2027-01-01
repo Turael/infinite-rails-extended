@@ -2,14 +2,14 @@
 
 ## Start unter Windows
 
-Im Projektverzeichnis `Gleisplan.cmd` starten. Die SPA öffnet sich auf [127.0.0.1:65004](http://127.0.0.1:65004/). Mit `Gleisplan.cmd --no-browser` bleibt das Browserfenster geschlossen. Ein zweiter Start verwendet den vorhandenen Kartenserver. Läuft dort noch die alte Oberfläche, zuerst deren Serverfenster schließen.
+Im Projektverzeichnis `Gleisplan.cmd` starten. Die SPA öffnet sich auf [127.0.0.1:65004](http://127.0.0.1:65004/). Mit `Gleisplan.cmd --no-browser` bleibt das Browserfenster geschlossen. Ein zweiter Start verwendet den vorhandenen Kartenserver.
 
 Der Python-Server lädt die zuletzt gespielte Welt über `/plan`. Auch ohne laufendes Spiel lässt sich der gespeicherte Gleisplan betrachten. Die Anzeige der Spielzeit, Fahrzeuge und Signalzustände braucht aktuelle Telemetrie.
 
 ## Datenquellen und Bedienung
 
 - Die Webapp öffnet einen SSE-Stream über `/api/v1/events`. Der Kartenserver bevorzugt die vorhandene Extended-API auf Port 65003. Fehlt diese, verbindet er sich bei aktivem Browser mit der lokal installierten Extended-TCP-Mod auf Port 65005 und startet die kompatible Steuerungs-API auf 65003 für die Dauer der Verbindung. Die TCP-Mod akzeptiert einen Client zur Zeit.
-- Für die Steam-Version mit Extended TCP das Spiel wie gewohnt starten. `Extended.cmd` ist der alternative Start der separaten Spielkopie mit der Pipe-Mod. Dessen Abgleich kann die lokal installierte Mod ändern. Die beiden Steuerungen nicht parallel betreiben.
+- [Extended.cmd](../Extended.cmd) startet das Spiel über Steam. Für Live-Daten die [TCP-Mod installieren](../infinity-rails-extended/README.md#installation) und eine Welt laden.
 - Die Steuerung benötigt eine freigegebene Einzelspielerwelt, aktuelle Telemetrie und dieselbe Welt im Spielstand. Die reguläre Oberfläche sendet Befehle direkt an die lokale API. Bei Verlust der Verbindung bleiben die zuletzt bestätigten Positionen sichtbar. Vor dem Schließen oder Neuladen bei Fernsteuerung den Zug anhalten und den Stillstand prüfen.
 - Das Mausrad zoomt am Zeiger. Ziehen verschiebt die Karte. Ein Klick öffnet Details. Ein Doppelklick verfolgt einen Zug oder schaltet eine freigegebene Weiche. Rechtsklick öffnet das Kontextmenü. Die Heimatposition lässt sich auf freier Kartenfläche setzen.
 - `Strg + K` öffnet die Suche. `Strg + Umschalt + D` schaltet die Diagnose ein. Unter Einstellungen lassen sich einzelne technische Ebenen aktivieren.
