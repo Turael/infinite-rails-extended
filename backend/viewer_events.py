@@ -45,7 +45,7 @@ def _tcp(root, server_type):
             if finished.is_set():
                 break
             last=snapshot[0]
-            _publish(packet(snapshot,server.stream_jobs,diagnostics.events,server.TOKEN))
+            _publish(packet(snapshot,server.stream_jobs,diagnostics.events))
     finally:
         finished.set()
         reader.join(timeout=5)
@@ -82,7 +82,7 @@ def _receive(root,server_type):
 def serve(handler,root):
     global _clients,_worker
     host = handler.headers.get('Host')
-    if host not in (f'127.0.0.1:{handler.server.server_port}', f'localhost:{handler.server.server_port}'):
+    if not handler.valid_host():
         return handler.send_error(403)
     origin = handler.headers.get('Origin')
     if origin and origin not in ('http://'+host,'http://127.0.0.1:3000'):

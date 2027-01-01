@@ -1,4 +1,6 @@
-﻿"""Read-only local viewer for the saved rail network and live telemetry."""
+﻿"""LAN viewer with a fixed set of routes to the loopback control API."""
+import auth
+from http.client import HTTPConnection, HTTPException
 import json
 import os
 import mimetypes
@@ -187,7 +189,53 @@ def network(path, stamp):
 
 
 class Handler(LocalHandler):
+    api_port = 65003
+
+    def valid_host(self):
+        address, port = self.connection.getsockname()[:2]
+        host = self.headers.get("Host")
+        return host == f"{address}:{port}" or (address == "127.0.0.1" and host == f"localhost:{port}")
+
+    def forward(self):
+        if not self.valid_host():
+            return self.send_error(403)
+        if self.command == "POST" and self.headers.get("Origin") != "http://" + self.headers["Host"]:
+            return self.send_error(403)
+        headers = {"Origin": URL.rstrip("/"), "Host": "127.0.0.1:65003",
+                   "X-Rails-Client": self.client_address[0],
+                   "X-Rails-Key": self.headers.get("X-Rails-Key", ""),
+                   "Content-Type": "application/json"}
+        upstream = HTTPConnection("127.0.0.1", self.api_port, timeout=4)
+        try:
+            body = None
+            if self.command == "POST":
+                size = int(self.headers.get("Content-Length", 0))
+                if not 0 < size < 2048:
+                    return self.send_error(400)
+                self.connection.settimeout(4)
+                body = self.rfile.read(size)
+            upstream.request(self.command, self.path, body, headers)
+            response = upstream.getresponse()
+            data = response.read()
+        except ValueError:
+            return self.send_error(400)
+        except (OSError, HTTPException):
+            return self.send_error(503)
+        finally:
+            upstream.close()
+        self.send_response(response.status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        self.finish_response(data)
+
+    def do_POST(self):
+        if self.path not in auth.POSTS:
+            return self.send_error(404)
+        self.forward()
+
     def do_GET(self):
+        if self.path == auth.SESSION:
+            return self.forward()
         try:
             mime="application/json"
             self.path = urlsplit(self.path).path
@@ -251,7 +299,7 @@ class ViewerServer(ThreadingHTTPServer):
 
 if __name__=="__main__":
     try:
-        http=ViewerServer(("127.0.0.1",65004),Handler)
+        http=ViewerServer(("0.0.0.0",65004),Handler)
     except OSError:
         try:
             with urlopen(URL+"viewer-status",timeout=2) as res:

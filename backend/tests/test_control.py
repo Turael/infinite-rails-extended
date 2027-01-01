@@ -4,6 +4,8 @@ import time, json, threading, secrets
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
+s.sessions = s.auth.Sessions('test')
+key = s.sessions.login('local','test')[1]['key']
 s.PIPE += secrets.token_hex(8)
 http=s.ThreadingHTTPServer(('127.0.0.1',0),s.Api)
 threading.Thread(target=http.serve_forever,daemon=True).start()
@@ -11,7 +13,7 @@ threading.Thread(target=s.receive,daemon=True).start()
 time.sleep(.15)
 url='http://127.0.0.1:%s/api/v1/switches'%http.server_port
 def post(target=1,expected=0,origin=s.ORIGIN):
-    h={'Host':'127.0.0.1:65003','Origin':origin,'X-Rails-Key':s.TOKEN}
+    h={'Host':'127.0.0.1:65003','Origin':origin,'X-Rails-Key':key}
     payload=dict(id='test',expected=expected,target=target,worldId=1)
     try:
         with urlopen(Request(url,json.dumps(payload).encode(),headers=h),timeout=2) as res:
@@ -46,7 +48,7 @@ with open(s.PIPE,'r+b',buffering=0) as pipe:
     with patch('sectors.for_world',return_value=[]):
         view=json.load(urlopen(monitor,timeout=2))
     assert view['tracks']==500 and view['marks']=={'32':'occupied'} and view['unobserved']==1
-    assert '_network' not in json.load(urlopen(url))
+    assert not {'key','_network'}.intersection(json.load(urlopen(url)))
     assert not exchange(sw)
     try:
         urlopen(monitor,timeout=2)
@@ -68,7 +70,7 @@ with open(s.PIPE,'r+b',buffering=0) as pipe:
     assert not exchange(sw)
     def drive(mode,value=0,session='',uid='9007199254740993'):
         body=dict(worldId=1,id=uid,mode=mode,value=value,session=session)
-        headers={'Host':'127.0.0.1:65003','Origin':s.ORIGIN,'X-Rails-Key':s.TOKEN}
+        headers={'Host':'127.0.0.1:65003','Origin':s.ORIGIN,'X-Rails-Key':key}
         try:
             with urlopen(Request(url,json.dumps(body).encode(),headers=headers),timeout=2) as res:
                 return res.status,json.load(res)['message']

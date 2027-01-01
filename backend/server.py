@@ -1,3 +1,4 @@
+import auth
 import diagnostics
 import atexit
 import json
@@ -17,7 +18,7 @@ PIPE = r'\\.\pipe\InfiniteRailsExtended'
 snapshot = (0, None, None)
 snapshot_ready = threading.Condition()
 ORIGIN = "http://127.0.0.1:65004"
-TOKEN = secrets.token_hex(24)
+sessions = auth.Sessions.load()
 lock = threading.Lock()
 command = None
 heartbeats = {}
@@ -395,7 +396,7 @@ class Api(LocalHandler):
 
 
     def control_request(self):
-        if (self.path not in ('/api/v1/switches','/api/v1/drive','/api/v1/shuttle') or not self.trusted()):
+        if (self.path not in auth.POSTS + (auth.SESSION,) or not self.trusted()):
             self.send_error(403)
             return False
         return True
@@ -404,19 +405,34 @@ class Api(LocalHandler):
         if not self.control_request(): return
         self.send_response(204)
         self.send_header('Access-Control-Allow-Origin',self.headers['Origin'])
-        self.send_header('Access-Control-Allow-Methods','POST')
+        self.send_header('Access-Control-Allow-Methods','GET, POST')
         self.send_header('Access-Control-Allow-Headers','Content-Type, X-Rails-Key')
         self.end_headers()
 
+    def respond(self, code, data):
+        self.send_response(code)
+        self.send_header('Access-Control-Allow-Origin',self.headers['Origin'])
+        self.send_header('Cache-Control','no-store')
+        self.send_header('Content-Type','application/json')
+        self.finish_response(json.dumps(data).encode())
+
     def do_POST(self):
         if not self.control_request(): return
-        if self.headers.get('X-Rails-Key')!=TOKEN:
-            self.send_error(403)
-            return
+        if self.path == auth.SESSION:
+            return self.send_error(405)
+        key = self.headers.get('X-Rails-Key')
+        if self.path != auth.LOGIN and not sessions.remaining(key):
+            return self.respond(401, dict(message="Sitzung abgelaufen"))
         try:
             size=int(self.headers.get('Content-Length',0))
             if not 0<size<2048: raise ValueError()
             req=json.loads(self.rfile.read(size))
+            if not isinstance(req, dict): raise ValueError()
+            if self.path == auth.LOGIN:
+                ip = self.headers.get('X-Rails-Client', self.client_address[0])
+                return self.respond(*sessions.login(ip, req.get('password')))
+            if not sessions.remaining(key):
+                return self.respond(401, dict(message="Sitzung abgelaufen"))
             code,message=shuttle_request(req) if self.path=='/api/v1/shuttle' else issue(req,self.path=='/api/v1/drive')
             if (self.path=='/api/v1/switches' and code>=400 and isinstance(req,dict) and
                     isinstance(req.get('id'),str) and all(type(req.get(k)) is int for k in ('expected','target','worldId'))):
@@ -425,17 +441,19 @@ class Api(LocalHandler):
                 diagnostics.emit(dict(kind='error',world=req.get('worldId'),message=f"F{req.get('id')} · Auftrag abgelehnt · {message}"))
         except ValueError:
             code,message=400,'invalid'
-        self.send_response(code)
-        self.send_header('Access-Control-Allow-Origin',self.headers['Origin'])
-        self.send_header('Content-Type','application/json')
-        self.finish_response(json.dumps(dict(message=message)).encode())
+        renew = code < 300 and not (self.path == '/api/v1/drive' and req.get('mode') == 'keep')
+        self.respond(code, dict(message=message, remaining=sessions.remaining(key, renew)))
 
     def do_GET(self):
+        if self.path == auth.SESSION:
+            if not self.control_request(): return
+            remaining = sessions.remaining(self.headers.get('X-Rails-Key'))
+            return self.respond(200 if remaining else 401, dict(remaining=remaining))
         if self.path == '/api/v1/events':
             if not self.trusted():
                 return self.send_error(403)
             from live_stream import stream
-            return stream(self,snapshot_ready,lambda: snapshot,stream_jobs,diagnostics.events,TOKEN)
+            return stream(self,snapshot_ready,lambda: snapshot,stream_jobs,diagnostics.events)
         stamp, trains, switches = snapshot
         # Bridge short delivery gaps with a fresh packet, never extend the
         # validity of stale telemetry. Status remains an immediate probe.
@@ -475,7 +493,7 @@ class Api(LocalHandler):
             if switches is None:
                 code, data = 503, dict(error='No switch telemetry')
             else:
-                data = dict(switches, key=TOKEN if switches.get('control') else None)
+                data = dict(switches)
                 data.pop('_network',None)
                 with lock:
                     data['events']=diagnostics.events()

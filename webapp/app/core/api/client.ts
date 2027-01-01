@@ -1,6 +1,8 @@
 ﻿import type { Frame, Plan } from "~/types/rail";
 import { resolveSwitch } from "../renderer/switches";
-export const endpoint = "http://127.0.0.1:65003/api/v1/";
+export const endpoint = import.meta.dev
+  ? "http://127.0.0.1:65003/api/v1/"
+  : "/api/v1/";
 export async function readPlan(): Promise<Plan> {
   const res = await fetch("/plan", {
     cache: "no-store",
@@ -21,19 +23,18 @@ export async function readPlan(): Promise<Plan> {
   return p;
 }
 export async function post(
+  key: string,
   f: Frame,
   route: "drive" | "switches" | "shuttle",
   body: object,
 ) {
-  if (!f.sw.key || Date.now() - f.timestamp > 1500)
+  if (!key || !f.sw.control || Date.now() - f.timestamp > 1500)
     throw Error("Keine aktuellen Steuerdaten");
   const r = await fetch(endpoint + route, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Rails-Key": f.sw.key },
+    headers: { "Content-Type": "application/json", "X-Rails-Key": key },
     body: JSON.stringify({ ...body, worldId: f.sw.worldId }),
     signal: AbortSignal.timeout(4000),
   });
-  const data = await r.json();
-  if (!r.ok) throw Error(data.message);
-  return data.message as string;
+  return r;
 }

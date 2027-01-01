@@ -1,6 +1,6 @@
 import { Feed } from "~/core/live/feed";
 import { geometryFor } from "~/core/renderer/geometry";
-import { readPlan, post } from "~/core/api/client";
+import { readPlan } from "~/core/api/client";
 import { useUI } from "~/stores/ui";
 import { objects, type Frame, type Plan, type Item } from "~/types/rail";
 export function useRail() {
@@ -21,12 +21,18 @@ export function useRail() {
     owned = "",
     lastKeep = 0;
   const devControls = useRuntimeConfig().public.driveDev === true;
+  const { unlocked, login, post } = useControl(() => {
+    owned = "";
+    reset();
+    message("Sitzung abgelaufen · Steuerung gesperrt");
+  });
+  const enabled = !import.meta.dev || devControls;
   const online = computed(
     () =>
+      enabled &&
+      unlocked.value &&
       ui.status === "Verbunden" &&
-      !!frame.value?.sw.key &&
-      (location.origin === "http://127.0.0.1:65004" ||
-        (import.meta.dev && devControls)),
+      !!frame.value?.sw.control,
   );
   function message(line: string) {
     ui.notify(line);
@@ -62,9 +68,7 @@ export function useRail() {
       f.sw.source === "TCP"
     )
       ui.notify(
-        f.sw.key &&
-          (location.origin === "http://127.0.0.1:65004" ||
-            (import.meta.dev && devControls))
+        enabled && unlocked.value && f.sw.control
           ? "TCP verbunden · Steuerung verfügbar"
           : "TCP verbunden · Nur Anzeige",
       );
@@ -206,6 +210,9 @@ export function useRail() {
     items,
     error,
     online,
+    unlocked,
+    login,
+    enabled,
     pending,
     command,
     connect,

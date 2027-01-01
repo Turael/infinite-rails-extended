@@ -64,7 +64,7 @@ export type Frame = {
   sw: {
     worldId: number;
     hour?: number;
-    key: string | null;
+    control?: boolean;
     states: Record<string, number>;
     counts: Record<string, number>;
     cabs: Cab[];
@@ -188,7 +188,7 @@ export function stateOf(p: Switch, frame?: Frame) {
 }
 export function locked(p: Switch, frame?: Frame) {
   if (
-    !frame?.sw.key ||
+    !frame?.sw.control ||
     frame.sw.states[p.id] === undefined ||
     !frame.sw.counts[p.id]
   )

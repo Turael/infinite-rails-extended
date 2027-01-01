@@ -19,6 +19,9 @@ const {
   items,
   error,
   online,
+  unlocked,
+  login,
+  enabled,
   pending,
   command,
   connect,
@@ -297,7 +300,29 @@ function copyAt(p: Point) {
     .then(() => message("Koordinaten kopiert"))
     .catch(() => message("Zwischenablage nicht verfügbar"));
 }
+const dialog = ref<HTMLDialogElement>();
+const password = ref("");
+const loginError = ref("");
+const loggingIn = ref(false);
+async function submitLogin() {
+  if (loggingIn.value) return;
+  loggingIn.value = true;
+  loginError.value = "";
+  try {
+    await login(password.value);
+    dialog.value?.close();
+  } catch (e) {
+    loginError.value =
+      e instanceof Error && e.name === "Error"
+        ? e.message
+        : "Server nicht erreichbar";
+  } finally {
+    password.value = "";
+    loggingIn.value = false;
+  }
+}
 function keyboard(e: KeyboardEvent) {
+  if (dialog.value?.open) return;
   if (e.key === "Escape") {
     if (menu.value || ui.panel) close();
     else clear();
@@ -431,6 +456,15 @@ onUnmounted(() => {
         <UIcon name="i-lucide-search" /><span>Suchen…</span><kbd>Strg K</kbd>
       </button>
       <div class="right row" @pointerdown.stop>
+        <button
+          v-if="!unlocked"
+          :disabled="!enabled"
+          title="Steuerung freischalten"
+          aria-label="Steuerung freischalten"
+          @click="dialog?.showModal()"
+        >
+          <UIcon name="i-lucide-lock" />
+        </button>
         <button class="connection" @click="toggle('Verbindung')">
           <i
             :class="{
@@ -456,6 +490,46 @@ onUnmounted(() => {
         </button>
       </div>
     </header>
+    <dialog
+      ref="dialog"
+      class="unlock"
+      aria-labelledby="unlock-title"
+      @close="
+        password = '';
+        loginError = '';
+      "
+      @cancel="loggingIn && $event.preventDefault()"
+      @pointerdown.stop
+    >
+      <form @submit.prevent="submitLogin">
+        <h2 id="unlock-title" class="row">
+          <UIcon name="i-lucide-lock" /> Steuerung freischalten
+        </h2>
+        <label for="control-password">Passwort</label>
+        <input
+          id="control-password"
+          v-model="password"
+          type="password"
+          autocomplete="current-password"
+          autofocus
+          required
+          :disabled="loggingIn"
+        />
+        <p v-if="loginError" role="alert">{{ loginError }}</p>
+        <div class="row justify-end">
+          <button type="button" :disabled="loggingIn" @click="dialog?.close()">
+            Abbrechen
+          </button>
+          <button
+            type="submit"
+            class="bg-primary text-white"
+            :disabled="loggingIn || !password"
+          >
+            Freischalten
+          </button>
+        </div>
+      </form>
+    </dialog>
     <div class="workspace">
       <nav :class="{ wide: ui.prefs.wide }" @pointerdown.stop>
         <button title="Menü" @click="ui.prefs.wide = !ui.prefs.wide">

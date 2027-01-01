@@ -10,7 +10,7 @@ _cached = None
 _packet = None
 
 
-def packet(snapshot, jobs, events, key):
+def packet(snapshot, jobs, events):
     global _cached, _packet
     stamp, trains, switches = snapshot
     if not switches or trains is None or time.monotonic()-stamp > 1.5:
@@ -26,7 +26,7 @@ def packet(snapshot, jobs, events, key):
                     observation = observe(net,trains,world,for_world(world,net))
                 except (ValueError,TypeError,KeyError,IndexError,OverflowError) as err:
                     print('Blockdaten unvollständig:',err,flush=True)
-            sw.update(shuttles=jobs(world),events=events()[:15],key=key if sw.get('control') else None)
+            sw.update(shuttles=jobs(world),events=events()[:15])
             # Keep game identifiers exact even when the browser uses IEEE-754 numbers.
             rows=[dict(t,vehicles=[dict(v,id=str(v['id'])) for v in t['vehicles']]) for t in trains]
             _packet = json.dumps(dict(trains=rows,sw=sw,observation=observation,
@@ -36,7 +36,7 @@ def packet(snapshot, jobs, events, key):
         return _packet
 
 
-def stream(handler, condition, read, jobs, events, key):
+def stream(handler, condition, read, jobs, events):
     handler.send_response(200)
     handler.send_header('Content-Type','text/event-stream')
     handler.send_header('Cache-Control','no-store')
@@ -49,7 +49,7 @@ def stream(handler, condition, read, jobs, events, key):
             with condition:
                 condition.wait_for(lambda: read()[0]!=last, timeout=1)
                 snapshot = read()
-            data = packet(snapshot,jobs,events,key)
+            data = packet(snapshot,jobs,events)
             handler.wfile.write(b'data: '+data+b'\n\n')
             handler.wfile.flush()
             last = snapshot[0]

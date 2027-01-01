@@ -116,10 +116,10 @@ const preview = computed(() => {
       <template v-if="tab === 'Steuerung'">
         <p v-if="!item.cab">Kein steuerbarer Führerstand.</p>
         <p v-else-if="!online" class="section">
-          Nur Anzeige · Für die Fernsteuerung ist eine aktive Verbindung zum
-          Steuerungsserver erforderlich.
+          Nur Anzeige · Die Steuerung erfordert eine Anmeldung über das Schloss
+          und die Freigabe durch die Mod.
         </p>
-        <fieldset v-else :disabled="blocked || !!item.job" class="section">
+        <fieldset v-if="item.cab" :disabled="blocked || !!item.job" class="section">
           <p class="sub">Fahrstufe · {{ item.cab.gear }}</p>
           <div class="row">
             <button

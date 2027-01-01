@@ -71,13 +71,22 @@ Halte ferngesteuerte Züge vor dem Neuladen oder Schließen der Seite an und pr�
 
 Unter Linux kannst du mit `./restart-backend.sh --check` in einem zweiten Terminal prüfen, ob der Kartenserver erreichbar ist. `./restart-backend.sh` startet diesen Prozess samt integrierter TCP-Anbindung neu. Dabei werden Live-Verbindungen kurz unterbrochen. Ein separat laufender API-Server bleibt aktiv. Der Windows-Neustart mit Übergabe pausierter Pendelaufträge ist unter Linux nicht verfügbar.
 
+### Passwort und Zugriff im LAN
+
+1. Kopiere bei der ersten Einrichtung [config.example.json](backend/config.example.json) nach `backend/config.json`. Setze `controlPassword` auf ein eigenes Passwort und belasse `sessionTimeoutMinutes` bei 30 (zulässig sind 1 bis 1440 Minuten). Die Datei enthält das Passwort im Klartext. Beschränke die Leserechte auf das Serverkonto.
+2. Starte den Kartenserver und gegebenenfalls die separate Steuerungs-API neu. Bei leerem Passwort oder fehlender bzw. ungültiger Konfiguration bleibt die Steuerung gesperrt.
+3. Öffne `http://<IPv4-Adresse-des-Servers>:65004`. Der Kartenserver lauscht auf allen IPv4-Schnittstellen. Erlaube in der Firewall TCP 65004 nur für das vertrauenswürdige LAN. Ports 65003 und 65005 bleiben lokal. HTTP überträgt Passwort und Sitzungsschlüssel unverschlüsselt. Vermeide eine öffentliche Portweiterleitung.
+4. Über das Schloss im Kopfbereich gibst du die Steuerung für deinen Browser-Tab frei. Die Anmeldung bleibt beim Neuladen erhalten. Nach 30 Minuten ohne angenommenen manuellen Steuerbefehl erscheint das Schloss erneut. Live-Daten, Keepalives und automatische Fahrten verlängern die Sitzung nicht.
+
+Der Passwortschutz gilt für die Web-API. Die Mod muss die Steuerung der geladenen Welt ebenfalls freigeben. Direkte lokale TCP-Clients verwenden weiterhin den eigenen Mod-Schlüssel.
+
 ### Datenfluss
 
-| Adresse auf 127.0.0.1 | Aufgabe |
+| Port und Bindung | Aufgabe |
 | --- | --- |
-| 65004 · HTTP | [gleisplan.py](backend/gleisplan.py) liefert die Nuxt-Webapp, den gespeicherten Plan unter `/plan` und Live-Daten als Server-Sent Events unter `/api/v1/events`. |
-| 65003 · HTTP | [server.py](backend/server.py) verarbeitet Steuerbefehle der [Webapp](webapp/app/core/api/client.ts) unter `/api/v1/`. |
-| 65005 · TCP | Die [C#-Mod](docs/MOD.md) liefert Spielzustände und nimmt Befehle entgegen. |
+| 65004 · HTTP · LAN | [gleisplan.py](backend/gleisplan.py) liefert die Nuxt-Webapp, den gespeicherten Plan unter `/plan` und Live-Daten als Server-Sent Events unter `/api/v1/events`. |
+| 65003 · HTTP · lokal | [server.py](backend/server.py) verarbeitet Steuerbefehle der [Webapp](webapp/app/core/api/client.ts) unter `/api/v1/`. |
+| 65005 · TCP · lokal | Die [C#-Mod](docs/MOD.md) liefert Spielzustände und nimmt Befehle entgegen. |
 
 [viewer_events.py](backend/viewer_events.py) nutzt eine bereits laufende API auf Port 65003. Fehlt sie, stellt der Kartenserver bei aktivem Stream über [tcp_bridge.py](backend/tcp_bridge.py) die Verbindung zum Spiel her und betreibt die API selbst. Die Mod bedient jeweils einen TCP-Client. Vor dem Einsatz des Beispielclients den Kartenstream schließen.
 

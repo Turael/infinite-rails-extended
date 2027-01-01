@@ -12,6 +12,7 @@ export default defineNuxtConfig({
     clientBundle: {
       scan: true,
       icons: [
+        "lock",
         "map",
         "network",
         "train-front",

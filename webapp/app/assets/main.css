@@ -508,3 +508,33 @@ button.sub {
     animation: none;
   }
 }
+
+.unlock {
+  margin: auto;
+  width: min(360px, 92vw);
+  background: var(--paper);
+  color: inherit;
+  padding: 22px;
+  border-radius: 14px;
+  box-shadow: 0 16px 60px #0003;
+}
+.unlock::backdrop {
+  background: #10182866;
+}
+.unlock h2 {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+.unlock input {
+  width: 100%;
+  margin: 6px 0 16px;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline-color: var(--accent);
+}
+.unlock p {
+  color: #e54848;
+  margin-bottom: 14px;
+}
