@@ -1,0 +1,8 @@
+node_modules/
+.tools/
+.nuxt/
+.output/
+dist/
+.published/
+*.log
+.build.json

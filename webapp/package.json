@@ -1,0 +1,36 @@
+{
+  "name": "infinity-rails",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev --host 127.0.0.1",
+    "generate": "nuxt generate",
+    "check": "nuxt typecheck",
+    "lint": "eslint app nuxt.config.ts",
+    "format": "prettier --write app nuxt.config.ts package.json"
+  },
+  "dependencies": {
+    "nuxt": "^4.2.0",
+    "@nuxt/ui": "^4.2.0",
+    "vue": "^3.5.0",
+    "pinia": "^3",
+    "@pinia/nuxt": "^0.11",
+    "@iconify-json/lucide": "^1",
+    "@fontsource-variable/inter": "^5",
+    "tailwindcss": "^4"
+  },
+  "devDependencies": {
+    "@nuxt/eslint": "^1",
+    "eslint": "^9",
+    "eslint-config-prettier": "^10",
+    "prettier": "^3",
+    "typescript": "~5.9.3",
+    "vue-tsc": "^3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "vue-demi"
+    ]
+  }
+}
