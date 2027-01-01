@@ -1,4 +1,4 @@
-﻿# Infinite Rails Extended 0.2.0
+# Infinite Rails Extended 0.2.0
 
 Eigenständige Mod für die offizielle Mod-API 1. Entwickelt gegen Infinite Rails 0.8.2.
 Die Mod stellt lokale Telemetrie über TCP bereit und verarbeitet im Einzelspieler auch Fahr- und Weichenbefehle. Sie enthält keine Weboberfläche und startet keine externen Programme.
@@ -8,9 +8,9 @@ Die Mod stellt lokale Telemetrie über TCP bereit und verarbeitet im Einzelspiel
 1. Spiel beenden. Den Ordner `ExtendedTcp` aus `dist/ExtendedTcp.zip` in den lokalen Mods-Ordner entpacken. Darin liegen direkt `mod.json` und `ExtendedTcp.dll`.
 2. Im Mods-Menü die bisherige Extended-Mod deaktivieren, damit keine zwei Steuerungen gleichzeitig eingreifen. Infinite Rails Extended aktivieren und das Spiel neu starten.
 3. Im Spielprotokoll nach `session key file` suchen. Dieser Eintrag enthält den Pfad zur Schlüsseldatei. Pro Spielstart entsteht ein neuer Schlüssel. Den Datenordner nur für das Spielkonto zugänglich machen. Unter Linux mit privater umask 077 starten.
-4. Eine Welt laden und im Projektordner `python observe.py "Pfad/zur/session.key"` aufrufen. Unter Linux ggf. `python3` verwenden. Der Beispielclient benötigt nur die Standardbibliothek und liest ausschließlich Daten. Mit Strg+C beenden.
+4. Optional für den Verbindungstest eine Welt laden und im Verzeichnis `infinity-rails-extended` `python observe.py "Pfad/zur/session.key"` aufrufen. Unter Linux ggf. `python3` verwenden. Der Beispielclient benötigt nur die Standardbibliothek und liest ausschließlich Daten. Mit Strg+C beenden.
 
-Die Mod benötigt weder Python noch BepInEx. Das bisherige Extended.cmd und das bisherige Backend sprechen das alte Pipe-Protokoll. Sie sind keine Clients für diese Mod.
+Die Mod benötigt weder Python noch BepInEx. Infinite Rails über Steam starten. [start-webapp.cmd](../start-webapp.cmd) startet den Kartenserver mit TCP-Unterstützung. Den Beispielclient und den Kartenstream einzeln verwenden.
 
 ## Schnittstelle v1
 

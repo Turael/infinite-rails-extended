@@ -33,7 +33,8 @@ subprocess.run(
     check=True,
 )
 shutil.copy2(root / "mod.json", out)
+shutil.copy2(root / "preview.png", out)
 with ZipFile(out.with_suffix(".zip"), "w", ZIP_DEFLATED) as archive:
-    for path in (dll, out / "mod.json"):
+    for path in (dll, out / "mod.json", out / "preview.png"):
         archive.write(path, "ExtendedTcp/" + path.name)
 print(out.with_suffix(".zip"))

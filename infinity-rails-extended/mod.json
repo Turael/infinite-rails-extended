@@ -2,7 +2,8 @@
   "id": "local.rails.extended.tcp",
   "name": "Infinite Rails Extended",
   "version": "0.2.0",
+  "author": "Turael",
   "modApi": 1,
   "sync": false,
-  "description": "Local JSON telemetry API with single-player controls."
+  "description": "Deutsch\nErweitert Infinite Rails um eine lokale Echtzeit-Schnittstelle für externe Anwendungen. Ermöglicht die Live-Anzeige von Zügen, Weichen und Streckennetzen sowie die Steuerung von Lokomotiven und Weichen im Einzelspieler.\n\nZusammen mit der separat erhältlichen Infinite Rails Extended Webapp kannst du dein eigenes browserbasiertes Stellwerk betreiben.\nGitHub: https://github.com/Turael/infinite-rails-extended\n\n\nEnglish\nExtends Infinite Rails with a local real-time API for external applications. Enables live monitoring of trains, switches, and rail networks, as well as locomotive and switch control in single-player mode.\n\nTogether with the separately available Infinite Rails Extended Web App, you can operate your own browser-based signal box.\n\nGitHub: https://github.com/Turael/infinite-rails-extended"
 }

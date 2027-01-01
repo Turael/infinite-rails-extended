@@ -1,205 +1,99 @@
 # Infinite Rails Extended
 
-Der Browser legt zwei Datenquellen übereinander. Der **Spielstand** liefert den Streckenverlauf. Das **laufende Spiel** liefert unter anderem Zugpositionen und Weichenstellungen. Deshalb kann der Gleisplan schon sichtbar sein, während die Live-Anzeige noch fehlt.
+Öffne den Gleisplan deiner **Infinite Rails**-Welt im Browser. Mit der Mod kannst du zusätzlich Züge live verfolgen und im Einzelspieler Weichen stellen.
 
-## Projektübersicht
+## Voraussetzungen
 
-[restart-backend.cmd](restart-backend.cmd) verbindet die API bei Verwendung von `ExtendedGame` erneut mit einem laufenden Spiel. Klicke vorher auf **Alle pausieren**, warte auf Stillstand und Bremsbestätigung und gib die manuelle Fernsteuerung ab. Das Skript prüft alle Aufträge vor dem Neustart. Nach der erneuten Verbindung mit demselben Spiel bleiben die Züge pausiert. Mit **Fortsetzen** gibst du jeden Zug einzeln frei. Für eine Prüfung ohne Neustart verwende `restart-backend.cmd -Check`. Die Übergabe gilt nur für den Neustart über das Skript bei laufendem Spiel.
+| Was möchtest du tun? | Das brauchst du |
+| --- | --- |
+| Gespeicherte Karte ansehen | Windows oder Linux, einen lokalen Spielstand, einen Browser, **Python** (Windows 3.12, Linux 3), **Node.js 24** (Windows x64) und **pnpm 10** |
+| Live-Daten anzeigen | Zusätzlich die mitgelieferte **Mod 0.2.0** und eine geladene Welt auf demselben Rechner |
+| Weichen und Züge steuern | Zusätzlich eine freigegebene Einzelspielerwelt, aktuelle Live-Daten und den passenden lokalen Spielstand |
 
-| Ordner | Inhalt |
-|---|---|
-| [backend](backend) | Python-Server, Fahrwegplanung und Telemetrie |
-| [frontend](frontend) | Weboberfläche, Gleisplan und Stellwerk |
-| [config](config) | Zuordnung der Weichen im Stellwerk |
-| [plugin](plugin) | C#-Quellcode, Buildskript und kompilierte DLL in `bin` |
-| [tools](tools) | Neustartskript, Spielstandsanalyse und Tacho |
-| [tests](tests) | Tests der Server und der Spiellogik |
-| [docs](docs) | Mod, Weichen und Spiel-API |
-| [dependencies](dependencies) | Loader und Archiv |
-| `ExtendedGame` | Lokale Spielinstallation |
+Die Mod wurde für **Infinite Rails 0.8.2** mit der offiziellen Mod-API 1 entwickelt. Sie läuft ohne BepInEx und benötigt für sich allein kein Python. Im Multiplayer und auf Dedicated Servern ist die Steuerung gesperrt.
 
-## Start unter Windows
+## Installation und erster Start
 
-1. Für Live-Daten einmalig [Infinite Rails Extended installieren](infinity-rails-extended/README.md#installation) und im Mods-Menü aktivieren.
-2. Infinite Rails über Steam starten. Eine lokale Welt laden und nach Änderungen am Gleisnetz speichern.
-3. [start-webapp.cmd](start-webapp.cmd) prüft den Webapp-Build, baut ihn bei Bedarf neu und öffnet den [Gleisplan](http://127.0.0.1:65004/). Mit `start-webapp.cmd --no-browser` bleibt der Browser geschlossen.
+### 1. Projekt vorbereiten
 
-Für die reine Kartenansicht reicht Schritt 3 mit einem lokalen Spielstand. Voraussetzungen, Bedienung und Entwicklung stehen in der [Webapp-Anleitung](webapp/README.md).
+Lade das gesamte Repository als ZIP herunter und entpacke es oder klone es mit Git. Öffne den Ordner, in dem diese README und die beiden Startskripte liegen.
 
-## Start unter Linux
+Installiere [Python](https://www.python.org/downloads/) und [Node.js 24](https://nodejs.org/en/download). Falls pnpm noch fehlt, führe im Terminal `npm install --global pnpm@10` aus. Prüfe mit `python --version` (Linux `python3 --version`), `node --version` und `pnpm --version`, ob die Programme verfügbar sind.
 
-Für den Build werden Python 3, Node.js 24 und pnpm 10 benötigt. Im Projektverzeichnis ausführen:
+**Nur die Karte ansehen?** Speichere deine Welt mindestens einmal lokal und gehe direkt zu [Schritt 3](#3-webapp-starten). Das Spiel kann danach geschlossen bleiben.
 
-```sh
-./start-webapp.sh
-```
+### 2. Mod für Live-Daten installieren
 
-Der erste Start installiert die Webapp-Abhängigkeiten und baut die Seite. Mit `./start-webapp.sh --no-browser` bleibt der Browser geschlossen. Die [Webapp](http://127.0.0.1:65004/) läuft im Vordergrund. Strg+C beendet sie.
+1. Beende Infinite Rails. Öffne im Projekt die Datei [infinity-rails-extended/dist/ExtendedTcp.zip](infinity-rails-extended/dist/ExtendedTcp.zip).
+2. Entpacke den enthaltenen Ordner `ExtendedTcp` in den lokalen `Mods`-Ordner des Spiels. Prüfe, dass `Mods/ExtendedTcp/mod.json` und `Mods/ExtendedTcp/ExtendedTcp.dll` direkt nebeneinander liegen.
+3. Starte das Spiel über Steam. Deaktiviere im Mods-Menü eine eventuell vorhandene ältere Extended-Mod und aktiviere **Infinite Rails Extended**.
+4. Starte das Spiel neu, lade eine lokale Welt und speichere sie. Lass die Welt für die Live-Anzeige geöffnet.
 
-Für Live-Daten Infinite Rails mit aktivierter TCP-Mod starten und eine Welt laden. Die Webapp sucht die Spielstände im Unity-Verzeichnis und in den üblichen Steam- und Flatpak-Proton-Verzeichnissen. Bei einer anderen Steam-Bibliothek den Ordner angeben, der `Worlds` und `Player.log` enthält:
+| System | Wo finde ich den Mods-Ordner? |
+| --- | --- |
+| Windows | `%USERPROFILE%\AppData\LocalLow\Intolm\InfiniteRails\Mods` in die Adresszeile des Explorers einfügen |
+| Linux (nativ) | `~/.config/unity3d/Intolm/InfiniteRails/Mods` |
+| Linux (Proton) | In der Steam-Bibliothek unter `steamapps/compatdata/3399920/pfx/drive_c/users/steamuser/AppData/LocalLow/Intolm/InfiniteRails/Mods` |
 
-```sh
-INFINITE_RAILS_DATA="/pfad/zu/Intolm/InfiniteRails" ./start-webapp.sh
-```
+Halte die Sitzungsdatei `session.key` privat. Wer den Schlüssel besitzt, kann im Einzelspieler Befehle senden. Starte das Spiel unter Linux mit `umask 077`. Weitere Hinweise stehen in der [Mod-Anleitung](infinity-rails-extended/README.md#installation).
 
-In einem zweiten Terminal prüft `./restart-backend.sh --check` die Erreichbarkeit des Linux-Prozesses. `./restart-backend.sh` startet diesen Prozess samt integrierter TCP-Anbindung neu. Dabei werden Live-Verbindungen kurz unterbrochen. Ein separat laufender API-Server bleibt aktiv. Der Windows-Neustart mit Übergabe pausierter Pendelaufträge ist unter Linux nicht verfügbar.
+### 3. Webapp starten
 
-## Laufzeitarchitektur
+- **Windows** – Doppelklick auf [start-webapp.cmd](start-webapp.cmd) oder in PowerShell `.\start-webapp.cmd` ausführen.
+- **Linux** – Im Projektordner `./start-webapp.sh` ausführen. Fehlt nach dem Entpacken das Ausführungsrecht, verwende `sh start-webapp.sh`.
 
-Die [Entwicklerdoku zur Telemetry.dll](docs/MOD.md) beschreibt den gesamten spielinternen Teil der Mod, den Austausch mit Python, die Fahrregelung und den Build.
+Beim ersten Start lädt das Skript die Webapp-Abhängigkeiten aus dem Internet, baut die Seite und startet das Python-Backend automatisch. Lass das Terminal geöffnet. Der Browser öffnet den [Gleisplan auf 127.0.0.1:65004](http://127.0.0.1:65004/). Mit dem Zusatz `--no-browser` kannst du die Seite selbst öffnen.
 
-### Komponentendiagramm
+**So erkennst du, dass alles läuft** – Die Karte zeigt den gespeicherten Streckenverlauf. Bei aktiver Mod und geladener Welt aktualisieren sich zusätzlich Spielzeit und Zugpositionen. Speichere nach Änderungen am Gleisnetz erneut, damit die Karte den neuen Verlauf übernimmt.
 
-Alle Komponenten laufen auf demselben Windows-Rechner. **BepInEx lädt die Mod direkt in den Spielprozess.** Webserver und API laufen jeweils in einem eigenen Python-Prozess.
+## Was kann ich damit machen?
 
-```mermaid
-flowchart TB
-    UI["Browser<br/>gleisplan.html + JavaScript"]
-    Web["Gleisplan-Webserver<br/>gleisplan.py · Port 65004"]
-    API["Telemetrie- und Steuerungs-API<br/>server.py · Port 65003"]
+| Bestandteil | Funktionen |
+| --- | --- |
+| [Webapp](webapp/README.md) | Gleisplan durchsuchen, Details zu Gleisen und Fahrzeugen ansehen, Züge verfolgen, Signalzustände und belegte Abschnitte prüfen sowie freigegebene Weichen stellen. |
+| [Mod](infinity-rails-extended/README.md) | Spielzustand etwa zweimal pro Sekunde lokal über TCP bereitstellen und im Einzelspieler Weichen- und Lokbefehle ausführen. Eigene Programme können die Schnittstelle nutzen. |
+| [Backend](backend/server.py) | Spielstand und Live-Daten zusammenführen, belegte Abschnitte berechnen und über die lokale API Loks steuern sowie [Pendelfahrten](#pendelbetrieb-im-backend) prüfen, starten und überwachen. |
 
-    subgraph Game["Spielprozess · InfiniteRails.exe"]
-        Mod["IMod<br/>Telemetry.dll"]
-        Unity["Unity-Spielwelt<br/>Züge, Gleise und Weichen"]
-        Mod <-->|"C# · Zustand lesen und Befehle ausführen"| Unity
-    end
+**Erste Schritte auf der Karte** – Ziehe die Karte zum Verschieben und zoome mit dem Mausrad. Öffne die Suche mit `Strg + K`. Ein Klick zeigt Details, ein Doppelklick auf einen Zug folgt ihm. **Ein Doppelklick auf eine freigegebene Weiche stellt sie um.**
 
-    UI -->|"HTTP GET · Oberfläche, Plan und Live-Daten"| Web
-    Web -->|"HTTP GET · Live-Daten"| API
-    UI -->|"HTTP POST · Steuerbefehle"| API
-    API <-->|"Windows Named Pipe"| Mod
-```
+Halte ferngesteuerte Züge vor dem Neuladen oder Schließen der Seite an und prüfe den Stillstand. Bei einem Verbindungsabbruch können die zuletzt bestätigten Positionen sichtbar bleiben. Beende den Kartenserver mit `Strg + C` im Terminal.
 
-Die **HTTP-Pfeile** zeigen vom Aufrufer zum Ziel. Beim Lesen von Live-Daten vermittelt der Webserver. Beim Stellen einer Weiche spricht der Browser die API direkt an. Über die **Pipe** sendet die Mod den Spielzustand an die API und erhält in der Antwort gegebenenfalls einen Befehl.
+## Wenn etwas fehlt
 
-### Verbindungsaufbau und Endpunkte
+- **Keine Karte** – Öffne den [gespeicherten Plan](http://127.0.0.1:65004/plan) und prüfe, ob die Welt lokal gespeichert ist. Unter Linux kannst du den Ordner mit `Worlds` und `Player.log` selbst angeben, etwa bei einer anderen Steam-Bibliothek.
+  ```sh
+  INFINITE_RAILS_DATA="/pfad/zu/Intolm/InfiniteRails" ./start-webapp.sh
+  ```
+- **Karte da, aber keine Live-Daten** – Lass die Karte geöffnet und prüfe den [API-Status](http://127.0.0.1:65003/api/v1/status). Kontrolliere, ob die Mod aktiv und die Welt geladen ist. Beende gegebenenfalls den Beispielclient `observe.py`, da die Mod nur eine TCP-Verbindung gleichzeitig annimmt.
+- **Steuerung gesperrt** – Prüfe, ob du im Einzelspieler bist, die Live-Daten aktuell sind und der gespeicherte Plan zur geladenen Welt gehört.
 
-Das System hat drei lokale Prozesse und einen Browser-Client. Die Pfeile zeigen jeweils, **wer eine Verbindung oder Anfrage startet**. Die Antwort kommt über dieselbe Verbindung zurück.
+## Betrieb und Entwicklung
 
-```text
-Browser (gleisplan.html)
-  |
-  +-- GET  /plan, /trains, /switches, ... --> gleisplan.py :65004
-  |                                              |
-  |                                              +-- /plan liest Spielstand
-  |                                              |
-  |                                              +-- Live-GETs an :65003
-  |
-  +-- POST /api/v1/{switches,drive,shuttle} -> server.py :65003
-                                                  |
-                                             Pipe-Server
-                                                  ^
-                                                  | verbindet sich
-                                             Pipe-Client
-                                                  |
-                                     InfiniteRails.exe (Telemetry.dll)
-```
+Unter Linux kannst du mit `./restart-backend.sh --check` in einem zweiten Terminal prüfen, ob der Kartenserver erreichbar ist. `./restart-backend.sh` startet diesen Prozess samt integrierter TCP-Anbindung neu. Dabei werden Live-Verbindungen kurz unterbrochen. Ein separat laufender API-Server bleibt aktiv. Der Windows-Neustart mit Übergabe pausierter Pendelaufträge ist unter Linux nicht verfügbar.
 
-Beide HTTP-Server binden an `127.0.0.1`. Das Spiel spricht ausschließlich über die Windows Named Pipe `\\.\pipe\InfiniteRailsExtended` mit der API.
+### Datenfluss
 
-| Komponente | Einstieg im Code | Verantwortlich für |
-| --- | --- | --- |
-| Browser | [gleisplan.html](frontend/gleisplan.html) · `plan()`, `update()`, `switches()`, `observeBlocks()` | Plan und Live-Daten abrufen, zusammenführen und zeichnen. Ausstehende Befehle anhand ihrer `nonce` verfolgen. |
-| Webserver | [gleisplan.py](backend/gleisplan.py) · `Handler.do_GET()` | HTML und JavaScript ausliefern, Spielstand lesen, Live-Anfragen weiterleiten. |
-| API | [server.py](backend/server.py) · `Api`, `receive()`, `reply()` | Letzten Spielzustand halten, HTTP-Anfragen bearbeiten und Befehle mit dem Plugin austauschen. |
-| IMod-Plugin | [Telemetry.cs](plugin/Telemetry.cs) · `OnLoad()`, `Send()`, `Update()`, `Apply()` | Spielzustand aus Unity lesen, Daten übertragen und eingehende Befehle im Spiel prüfen und ausführen. |
+| Adresse auf 127.0.0.1 | Aufgabe |
+| --- | --- |
+| 65004 · HTTP | [gleisplan.py](backend/gleisplan.py) liefert die Nuxt-Webapp, den gespeicherten Plan unter `/plan` und Live-Daten als Server-Sent Events unter `/api/v1/events`. |
+| 65003 · HTTP | [server.py](backend/server.py) verarbeitet Steuerbefehle der [Webapp](webapp/app/core/api/client.ts) unter `/api/v1/`. |
+| 65005 · TCP | Die [C#-Mod](docs/MOD.md) liefert Spielzustände und nimmt Befehle entgegen. |
 
-## Lesepfad · Wie entsteht die Karte?
+[viewer_events.py](backend/viewer_events.py) nutzt eine bereits laufende API auf Port 65003. Fehlt sie, stellt der Kartenserver bei aktivem Stream über [tcp_bridge.py](backend/tcp_bridge.py) die Verbindung zum Spiel her und betreibt die API selbst. Die Mod bedient jeweils einen TCP-Client. Vor dem Einsatz des Beispielclients den Kartenstream schließen.
 
-### Gespeicherte Geometrie
+[restart-backend.cmd](restart-backend.cmd) setzt eine separate Spielkopie unter `ExtendedGame` voraus und ist für den Steam-Start ungeeignet.
 
-Das [Weichenverzeichnis](docs/WEICHEN.md) erklärt die Koordinatenberechnung und listet für die Welt „Fungaming?!“ die Plankürzel, Anschlüsse und technischen IDs auf. Es beschreibt auch, wo der Generator eigene Anzeigenamen speichert.
-
-```text
-gleisplan.html   plan()                    beim Start und alle 15 Sekunden
-                   |
-                 GET /plan
-                   |
-gleisplan.py     Handler.do_GET()
-                   +-- current()           Welt anhand von Player.log auswählen
-                         +-- network()     world.json und Weltdaten auswerten
-                               +-- topology.trace()   Gleisverbindungen verfolgen
-                               +-- sectors.markers()  Melder im Plan verorten
-```
+### Karte und Live-Daten
 
 `current()` gleicht Name und Seed des letzten Ladeeintrags mit den lokalen Welten ab. Fehlt der Eintrag, verwendet es die zuletzt geänderte `world.json`. [topology.py](backend/topology.py) fasst zusammenhängende Gleisstücke bis zur nächsten Weiche oder zum Gleisende zusammen. Der Browser übernimmt einen neuen Plan, wenn sich `worldId` oder `saved` ändert.
 
-### Live-Zustand
+Für die aktuelle Belegung ordnet [sectors.py](backend/sectors.py) die Melder dem Netz zu. [observation.py](backend/observation.py) berechnet daraus und aus den Fahrzeugpositionen die belegten Abschnitte.
 
-`Telemetry.Update()` legt den aktuellen Zustand in `latest` ab. Der Hintergrundthread `Send()` übernimmt ihn per `Interlocked.Exchange`, sendet eine JSON-Zeile und wartet auf eine Antwortzeile. Ein neuer Zustand kann einen noch ungesendeten überschreiben. Der Datenstrom eignet sich deshalb für die aktuelle Anzeige, aber nicht als vollständiges Ereignisprotokoll.
-
-In [server.py](backend/server.py) liest der Thread `receive()` die Pipe und ersetzt `snapshot = (stamp, trains, switches)`. `stamp` ist die lokale Empfangszeit aus `time.monotonic()`. Das Netzwerk steckt intern in `switches["_network"]`. Die HTTP-Handler lesen diesen Speicherstand unabhängig vom Empfangsthread.
-
-| GET am Webserver | GET an der API | Was der Browser erhält |
-| --- | --- | --- |
-| `/plan` | lokal berechnet | Gespeicherte Geometrie, Gleis-IDs, Weichen und Melder |
-| `/trains` | `/api/v1/trains` | Züge mit ihren Fahrzeugen |
-| `/switches` | `/api/v1/switches` | Weichenstellungen, Führerstände, Steuerfreigabe, letztes Ergebnis und Pendelstatus |
-| `/network` | `/api/v1/network` | Aktuelles Gleisnetz aus dem Plugin mit Welt-ID |
-| `/observation` | `/api/v1/observation` | Aus Netz, Zügen und Meldern berechnete Blockbelegung |
-
-Für `/observation` ordnet [sectors.py](backend/sectors.py) mit `for_world()` die gespeicherten Melder dem Netz zu. [observation.py](backend/observation.py) berechnet mit `observe()` die Belegung. Diese Auswertung erteilt keine Fahrfreigaben.
-
-**Wichtig beim Debuggen** — Die GETs laufen unabhängig voneinander und können unterschiedliche Zeitpunkte abbilden. Die UI vergleicht die `worldId` von Plan und Weichendaten beziehungsweise Beobachtung. Die Zugliste selbst enthält keine übergeordnete Welt-ID.
-
-## Schreibpfad · Eine Weiche stellen
-
-Der Browser sendet Schreibzugriffe direkt an Port 65003. Die API prüft `Origin`, `Host` und `X-Rails-Key`. Den Schlüssel liefert `GET /switches` bei aktivierter Steuerung. Das folgende Beispiel zeigt den erfolgreichen Ablauf. Der GET-Proxy auf Port 65004 ist im letzten Schritt zusammengefasst.
-
-```mermaid
-sequenceDiagram
-    participant UI as Browser
-    participant API as server.py
-    participant Game as Telemetry.dll
-    UI->>API: POST /api/v1/switches
-    API->>API: issue() prüft und speichert command
-    API-->>UI: 202 mit nonce
-    Game->>API: Send() liefert nächsten Snapshot
-    API-->>Game: reply() liefert command mit nonce
-    Game->>Game: Update() ruft Apply() auf
-    Game->>API: Späterer Snapshot mit result
-    API-->>Game: Leere Antwort bei Leerlauf
-    UI->>API: GET /switches über Port 65004
-    API-->>UI: result mit nonce und status
-```
-
-Beispiel für die Nutzdaten von `setTarget(p, target, expected)` mit fiktiven IDs und gekürzter `nonce`:
-
-```json
-{"worldId":42,"id":"17","expected":0,"target":1}
-```
-
-| Schritt | Daten | Bedeutung |
-| --- | --- | --- |
-| HTTP-Antwort | `{"message":"abc123"}` | HTTP 202 bestätigt die Annahme durch `issue()`. |
-| Spätere Antwort von `GET /switches` | `{"result":{"nonce":"abc123","status":"ok"}}` | Ausschnitt der Spielrückmeldung. Die UI ordnet das Ergebnis über dieselbe `nonce` zu. |
-
-**Warum kann ein Befehl hängen bleiben?** Die API hat genau einen Platz für `command`. Unter `lock` koordiniert sie HTTP-Anfragen und Pipe-Antworten. Erst wenn das Plugin einen Snapshot mit `duplex=true` sendet, kann `reply()` den Auftrag zurückgeben. Bis zur passenden Rückmeldung oder zum Ablauf nach 2,5 Sekunden kann derselbe Auftrag erneut übertragen werden. Im Plugin verhindert `lastNonce` die direkte Wiederholung. `Send()` übergibt den Auftrag über `pending` an den Unity-Thread.
-
-| Antwort beim Weichen-POST | Im Code prüfen |
-| --- | --- |
-| `400 invalid` | Feldtypen und Zielstellung gegen `counts[id]` prüfen. |
-| `403` | Browser-Herkunft, Zielhost und Schlüssel in `Api.do_POST()` prüfen. |
-| `409 stale` | Welt oder aktuelle Stellung weicht von `worldId` beziehungsweise `expected` ab. |
-| `409 busy` / `409 occupied` | Ein Auftrag ist offen oder der Pendelbetrieb reserviert die Weiche. |
-
-## Pendelbetrieb · Wer trifft die Fahrentscheidung?
+## Pendelbetrieb im Backend
 
 Bei `POST /api/v1/shuttle` mit `preview` oder `start` erzeugt `shuttle_request()` ein [Shuttle](backend/shuttle.py) aus Anfrage, Live-Daten und `gleisplan.current()`. Dabei importiert **server.py das Modul gleisplan.py direkt**. Der Plan wird in diesem Fall im API-Prozess gelesen. Nur `start` speichert den Auftrag für die weitere Ausführung.
 
-Bei jedem neuen Duplex-Paket läuft im API-Prozess folgender Aufrufpfad:
-
-```text
-receive() -> reply() -> dispatch()
-                          +-- Welt und Steuerfreigabe prüfen
-                          +-- Ergebnis des letzten Auftrags auswerten
-                          +-- Shuttle.step() aufrufen, wenn kein Auftrag offen ist
-                          +-- ggf. enqueue() für den nächsten Befehl
-```
-
 Für die Fahrwegsuche ist `route()` in [shuttle.py](backend/shuttle.py) der Einstieg. Bei fehlender Bestätigung prüft `dispatch()` den letzten Befehl und kann den Pendelbetrieb pausieren. Manuelle Fahrbefehle kommen über `/api/v1/drive` und nutzen denselben Platz für `command`.
-
-### Pendelbetrieb ab 0.11.0
 
 Die Vorschau prüft alle Teilstrecken einschließlich Auslauf. Beim nächsten Halt nutzt der Zug den vorab geprüften Fahrweg und bestimmt die Lage des gesamten Zuges anhand der Achsen. Der Bremsbeginn im letzten Abschnitt berücksichtigt den gemessenen Auslauf früherer Halte desselben Auftrags.
 
@@ -207,9 +101,7 @@ Der Aufenthalt beginnt mit dem gesicherten Stillstand. Die Automatik wartet die 
 
 Bei einem Verbindungsabbruch bremst die Mod nach Ablauf der Steuerfreigabe. Die API fordert beim Wiederverbinden in derselben Welt einen Stopp an. Prüfe vor **Fortsetzen** Position und Zustand. Eine geänderte Welt verwirft die Aufträge.
 
-Im Gleisplan zeigt **Betriebsprotokoll · Live** die letzten 150 Ereignisse des API-Prozesses, gefiltert nach der aktuellen Welt. Mit **Nur Weichen** oder einem Suchbegriff wie `F75` oder `W64` lassen sich einzelne Vorgänge verfolgen. Die lesbare Datei `logs/betrieb.log` enthält auch alle zehn Sekunden einen Zwischenstand bei aktiven Fahrten. PowerShell zeigt neue Zeilen mit `Get-Content .\logs\betrieb.log -Encoding utf8 -Tail 30 -Wait` an.
-
-Manuelle Weichenbefehle aus dem Gleisplan und automatische Aufträge werden mit Sollstellung und Rückmeldung erfasst. **Im Spiel beobachtet** bezeichnet einen Wechsel zwischen zwei Telemetriepaketen ohne passende Bestätigung. Dabei sind Urheber und mögliche weitere Wechsel zwischen den Paketen unbekannt.
+Das Betriebsprotokoll lässt sich mit `Get-Content .\logs\betrieb.log -Encoding utf8 -Tail 30 -Wait` verfolgen.
 
 Die API schreibt Zustandswechsel in `logs/pendelbetrieb.jsonl`. Bei Störungen enthält der Eintrag auch Achsen, Fahrweg, Weichenstellungen, Reservierungen und andere Fahrzeuge. Die Dateien bleiben lokal. Nach 5 MB beginnt eine neue Datei, bis zu vier Vorgänger bleiben erhalten.
 
@@ -218,23 +110,11 @@ Die API schreibt Zustandswechsel in `logs/pendelbetrieb.jsonl`. Bei Störungen e
 Im Hauptverzeichnis mit PowerShell ausführen. Die beiden Servertests verwenden eigene Ports und Pipes.
 
 ```powershell
-python tests/test_observation.py
-python tests/test_shuttle.py
-python tests/test_diagnostics.py
-python tests/test_server.py
-python tests/test_control.py
+python backend/tests/test_crossing.py
+python backend/tests/test_tcp_snapshot.py
+python backend/tests/test_observation.py
+python backend/tests/test_shuttle.py
+python backend/tests/test_diagnostics.py
+python backend/tests/test_server.py
+python backend/tests/test_control.py
 ```
-
-Mit `./plugin/build.ps1 -BuildOnly` lässt sich die DLL ohne Installation in das Spiel kompilieren.
-
-## Wo ändere oder prüfe ich etwas?
-
-| Aufgabe | Einstieg |
-| --- | --- |
-| Kartenanzeige und Bedienung ändern | [gleisplan.html](frontend/gleisplan.html) |
-| Manuell platzierte Weichen auf den Tafeln ändern | [tafel.js](frontend/tafel.js) |
-| Automatische Anordnung ändern | [generator.js](frontend/generator.js) |
-| Plugin nach C#-Änderungen neu bauen | Bei geschlossenem Spiel in PowerShell `./plugin/build.ps1` ausführen. [Das Skript](plugin/build.ps1) kompiliert gegen die DLLs aus `ExtendedGame` und startet den Spielabgleich zur Installation. |
-| Plan fehlt oder zeigt eine alte Strecke | [Gespeicherten Plan prüfen](http://127.0.0.1:65004/plan) und Weltname sowie Speicherzeit vergleichen. |
-| Live-Anzeige fehlt | [API-Status prüfen](http://127.0.0.1:65003/api/v1/status). Bei `live: false` fehlen aktuelle Daten. Die Grenze liegt bei drei Sekunden, für Netz und Blockbeobachtung bei 1,5 Sekunden. |
-| Steuerung fehlt | In [den Weichendaten](http://127.0.0.1:65004/switches) `control` prüfen und `worldId` mit dem Plan vergleichen. |
