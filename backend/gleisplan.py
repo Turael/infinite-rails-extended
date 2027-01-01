@@ -1,5 +1,6 @@
 ﻿"""Read-only local viewer for the saved rail network and live telemetry."""
 import json
+import os
 import mimetypes
 from urllib.parse import urlsplit, unquote
 from web_build import PUBLIC
@@ -20,6 +21,15 @@ from tcp_snapshot import read_snapshot
 
 PROJECT = Path(__file__).resolve().parents[1]
 ROOT = Path.home() / "AppData/LocalLow/Intolm/InfiniteRails"
+if sys.platform.startswith("linux"):
+    home = Path.home()
+    prefix = "steamapps/compatdata/3399920/pfx/drive_c/users/steamuser"
+    candidates = [home / ".config/unity3d/Intolm/InfiniteRails"]
+    for steam in (".local/share/Steam", ".steam/steam", ".var/app/com.valvesoftware.Steam/data/Steam"):
+        candidates.append(home / steam / prefix / "AppData/LocalLow/Intolm/InfiniteRails")
+    ROOT = next((p for p in candidates if (p/"Worlds").is_dir()), candidates[0])
+    if os.getenv("INFINITE_RAILS_DATA"):
+        ROOT = Path(os.environ["INFINITE_RAILS_DATA"]).expanduser()
 URL = "http://127.0.0.1:65004/"
 
 
@@ -207,7 +217,9 @@ class Handler(LocalHandler):
                     body=response.read()
             else:
                 file = (PUBLIC / unquote(self.path).lstrip('/')).resolve()
-                if not file.is_relative_to(PUBLIC.resolve()):
+                try:
+                    file.relative_to(PUBLIC.resolve())
+                except ValueError:
                     return self.send_error(403)
                 if not file.is_file():
                     if file.suffix or self.path.startswith(('/_nuxt/', '/api/')):
@@ -229,7 +241,7 @@ class Handler(LocalHandler):
 
 
 class ViewerServer(ThreadingHTTPServer):
-    allow_reuse_address = False
+    allow_reuse_address = sys.platform.startswith('linux')
 
     def server_bind(self):
         if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
@@ -253,4 +265,8 @@ if __name__=="__main__":
         with http:
             if "--no-browser" not in sys.argv:
                 webbrowser.open(URL)
-            http.serve_forever()
+            if sys.platform.startswith("linux"):
+                from linux_restart import serve
+                serve(http)
+            else:
+                http.serve_forever()

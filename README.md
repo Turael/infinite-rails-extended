@@ -4,7 +4,7 @@ Der Browser legt zwei Datenquellen übereinander. Der **Spielstand** liefert den
 
 ## Projektübersicht
 
-Die drei Startdateien bleiben im Hauptverzeichnis. [Server-Neustart.cmd](Server-Neustart.cmd) verbindet die API erneut mit einem laufenden Spiel. Klicke vorher auf **Alle pausieren**, warte auf Stillstand und Bremsbestätigung und gib die manuelle Fernsteuerung ab. Das Skript prüft alle Aufträge vor dem Neustart. Nach der erneuten Verbindung mit demselben Spiel bleiben die Züge pausiert. Mit **Fortsetzen** gibst du jeden Zug einzeln frei. Für eine Prüfung ohne Neustart verwende `Server-Neustart.cmd -Check`. Die Übergabe gilt nur für den Neustart über das Skript bei laufendem Spiel.
+[restart-backend.cmd](restart-backend.cmd) verbindet die API bei Verwendung von `ExtendedGame` erneut mit einem laufenden Spiel. Klicke vorher auf **Alle pausieren**, warte auf Stillstand und Bremsbestätigung und gib die manuelle Fernsteuerung ab. Das Skript prüft alle Aufträge vor dem Neustart. Nach der erneuten Verbindung mit demselben Spiel bleiben die Züge pausiert. Mit **Fortsetzen** gibst du jeden Zug einzeln frei. Für eine Prüfung ohne Neustart verwende `restart-backend.cmd -Check`. Die Übergabe gilt nur für den Neustart über das Skript bei laufendem Spiel.
 
 | Ordner | Inhalt |
 |---|---|
@@ -20,13 +20,29 @@ Die drei Startdateien bleiben im Hauptverzeichnis. [Server-Neustart.cmd](Server-
 
 ## Start unter Windows
 
-1. Bei geschlossenem Spiel [Extended.cmd](Extended.cmd) starten. Das Skript vergleicht `ExtendedGame` mit der installierten Steam-Version von Infinite Rails (App 3399920). Bei einem Update baut es die Mod gegen die neuen Spieldateien, prüft die Kopien und sichert ersetzte Dateien unter `GameBackups/`. Steam und die BepInEx-Konfiguration bleiben unverändert. Anschließend startet es API und Spiel. Bei einem Fehler bricht der Start ab. Mit `python tools/sync_game.py --check` lässt sich der Abgleich ohne Installation prüfen.
-2. Eine lokale Welt laden. Nach Änderungen am Gleisnetz speichern, damit der Plan die neue Geometrie übernehmen kann.
-3. [Gleisplan.cmd](Gleisplan.cmd) starten. Das öffnet den [Gleisplan](http://127.0.0.1:65004/) im Browser. Unter [Tafel](http://127.0.0.1:65004/tafel) und [Generator](http://127.0.0.1:65004/generator) gibt es schematische Ansichten.
+1. Für Live-Daten einmalig [Infinite Rails Extended TCP installieren](infinity-rails-extended/README.md#installation) und im Mods-Menü aktivieren.
+2. Infinite Rails über Steam starten. Eine lokale Welt laden und nach Änderungen am Gleisnetz speichern.
+3. [start-webapp.cmd](start-webapp.cmd) prüft den Webapp-Build, baut ihn bei Bedarf neu und öffnet den [Gleisplan](http://127.0.0.1:65004/). Mit `start-webapp.cmd --no-browser` bleibt der Browser geschlossen.
 
-Die beiden Python-Prozesse laufen unabhängig. Beim Beenden des Spiels endet auch die mit `--play` gestartete API. Der Gleisplan kann geöffnet bleiben.
+Für die reine Kartenansicht reicht Schritt 3 mit einem lokalen Spielstand. Voraussetzungen, Bedienung und Entwicklung stehen in der [Webapp-Anleitung](webapp/README.md).
 
-Die lokale Mod liegt in `%USERPROFILE%\AppData\LocalLow\Intolm\InfiniteRails\Mods\local.rails.extended` (mod.json und Telemetry.dll). Sie ist auch im Steam-Spiel sichtbar. Telemetrie und Steuerung starten nur mit der Datei `.steam-sync.json` im Spielordner. Bei fehlender Verbindung im Mods-Men? pr?fen, ob Infinite Rails Extended aktiviert ist, und das Spiel neu starten.
+## Start unter Linux
+
+Für den Build werden Python 3, Node.js 24 und pnpm 10 benötigt. Im Projektverzeichnis ausführen:
+
+```sh
+./start-webapp.sh
+```
+
+Der erste Start installiert die Webapp-Abhängigkeiten und baut die Seite. Mit `./start-webapp.sh --no-browser` bleibt der Browser geschlossen. Die [Webapp](http://127.0.0.1:65004/) läuft im Vordergrund. Strg+C beendet sie.
+
+Für Live-Daten Infinite Rails mit aktivierter TCP-Mod starten und eine Welt laden. Die Webapp sucht die Spielstände im Unity-Verzeichnis und in den üblichen Steam- und Flatpak-Proton-Verzeichnissen. Bei einer anderen Steam-Bibliothek den Ordner angeben, der `Worlds` und `Player.log` enthält:
+
+```sh
+INFINITE_RAILS_DATA="/pfad/zu/Intolm/InfiniteRails" ./start-webapp.sh
+```
+
+In einem zweiten Terminal prüft `./restart-backend.sh --check` die Erreichbarkeit des Linux-Prozesses. `./restart-backend.sh` startet diesen Prozess samt integrierter TCP-Anbindung neu. Dabei werden Live-Verbindungen kurz unterbrochen. Ein separat laufender API-Server bleibt aktiv. Der Windows-Neustart mit Übergabe pausierter Pendelaufträge ist unter Linux nicht verfügbar.
 
 ## Laufzeitarchitektur
 

@@ -90,7 +90,7 @@ Die Browseradresse bleibt für lokale Einstellungen gleich. Testserver verwenden
 
 ### 6. Windows-Paket und Umschaltung
 
-- [ ] [Extended.cmd](../Extended.cmd) behält den Spielstart über Steam. [Gleisplan.cmd](../Gleisplan.cmd) startet den unabhängigen Webserver oder öffnet den laufenden Plan.
+- [ ] Infinite Rails über Steam starten. [start-webapp.cmd](../start-webapp.cmd) startet den unabhängigen Webserver oder öffnet den laufenden Plan.
 - [ ] Beim Wechsel des Backends fremde Prozesse auf Port 65003 unangetastet lassen.
 - [ ] Wiederanbindung an die laufende TCP-Mod unterstützen. Backend-Auswahl für die Übergangszeit an einer Stelle bündeln.
 - [ ] Paket mit eigener Laufzeit auf einem Windows-System ohne installiertes Python oder JDK testen. Installationsanleitung und Rückfallweg aktualisieren.
@@ -127,7 +127,7 @@ Für automatische Vergleiche die technischen IDs aus dem Testdatensatz verwenden
 1. Im Spiel Züge zum Stillstand bringen, Pendelaufträge beenden und Fernsteuerung abgeben. Bei Verbindungsfehlern den tatsächlichen Stillstand im Spiel prüfen.
 2. Java-Dienste kontrolliert beenden und prüfen, ob beide HTTP-Ports und die TCP-Verbindung zur Mod frei sind.
 3. Den zuvor getesteten Python-Stand einschließlich passender Startskripte auswählen. Spielstand und Browserprofil unverändert lassen.
-4. Falls nötig das Spiel über [Extended.cmd](../Extended.cmd) starten und die Welt laden. [Gleisplan.cmd](../Gleisplan.cmd) starten und den Kartenstream öffnen.
+4. Falls nötig das Spiel über Steam starten und die Welt laden. [start-webapp.cmd](../start-webapp.cmd) starten und den Kartenstream öffnen.
 5. Welt-ID, Live-Status, Lokpositionen und Weichen prüfen. Pendelaufträge nach neuer Fahrwegprüfung einzeln starten.
 
 ## Erster Arbeitsschritt

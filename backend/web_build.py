@@ -29,14 +29,16 @@ def build():
         sources.extend(p for p in (APP / folder).rglob('*') if p.is_file())
     state = dict(deps=digest(deps), source=digest(set(sources + deps)))
     old = json.loads(STAMP.read_text()) if STAMP.exists() else {}
-    installed = (APP/'node_modules/.bin/nuxt.cmd').exists()
+    suffix = '.cmd' if os.name == 'nt' else ''
+    installed = (APP/'node_modules/.bin'/('nuxt'+suffix)).exists()
     if old == state and installed and (PUBLIC/'index.html').exists() and (PUBLIC/'_nuxt').is_dir() and (APP/'.output/public/index.html').exists():
         return
     local = APP/'.tools/node_modules'
-    os.environ['PATH'] = os.pathsep.join([str(local/'node-win-x64/bin'),str(local/'.bin'),os.environ['PATH']])
+    if os.name == 'nt':
+        os.environ['PATH'] = os.pathsep.join([str(local/'node-win-x64/bin'),str(local/'.bin'),os.environ['PATH']])
     if not shutil.which('node') or subprocess.check_output(['node','-p','process.versions.node.split(".")[0]']).strip()!=b'24':
         raise RuntimeError('Node.js 24 erforderlich. Siehe webapp/README.md')
-    pnpm = shutil.which('pnpm.cmd')
+    pnpm = shutil.which('pnpm'+suffix)
     if not pnpm:
         raise RuntimeError('pnpm 10 erforderlich')
     deps_stamp=APP/'node_modules/.rails-deps'

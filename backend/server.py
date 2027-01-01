@@ -1,4 +1,3 @@
-import _winapi
 import diagnostics
 import atexit
 import json
@@ -7,7 +6,9 @@ import subprocess
 import sys
 import threading
 import time
-import winreg
+if sys.platform == "win32":
+    import _winapi
+    import winreg
 from pathlib import Path
 from http.server import ThreadingHTTPServer
 from local_http import LocalHandler
@@ -92,7 +93,7 @@ def shuttle_request(req):
         if action not in ('start','preview') or time.monotonic()-stamp>1.5:
             return 409,'Aktuelle Telemetrie fehlt'
         if 'receipts' not in sw:
-            return 409,'Telemetry 0.9 per Extended.cmd laden'
+            return 409,'Telemetry 0.9 per Steam laden'
         if shuttle and (shuttle.state!='ended' or shuttle.pending):
             return 409,'Laufenden Auftrag zuerst beenden'
     # Published snapshots are immutable. Graph searches must not block pipe
@@ -523,6 +524,8 @@ def restore_paused(path):
 
 
 if __name__ == '__main__':
+    if sys.platform != 'win32':
+        sys.exit('Use start-webapp.sh for the Linux TCP backend.')
     with ThreadingHTTPServer(('127.0.0.1', 65003), Api) as server:
         try:
             listener=diagnostics.start(Path(__file__).resolve().parents[1]/'logs')
